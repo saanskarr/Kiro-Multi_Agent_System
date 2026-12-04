@@ -4,7 +4,7 @@ from google.genai.errors import ServerError
 from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_google_genai import ChatGoogleGenerativeAI  # pyrefly: ignore[missing-import]
 from langchain_core.output_parsers import StrOutputParser
 from tools import web_search, scrape_url
 
