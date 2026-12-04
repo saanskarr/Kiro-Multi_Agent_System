@@ -1,6 +1,4 @@
 from langchain.tools import tool
-import requests
-from bs4 import BeautifulSoup
 from tavily import TavilyClient
 from dotenv import load_dotenv
 from rich import print
@@ -21,17 +19,19 @@ def web_search(query : str) -> str:
         )
     return "\n---\n".join(out)
 
-print(web_search.invoke("What is the recent news of war"))
-
 @tool
 def scrape_url(url: str) -> str:
     """Scrape and return clean text content from a given URL for deeper reading."""
     try:
-        resp = requests.get(url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for tag in soup(["script", "style", "nav", "footer"]):
-            tag.decompose()
-        return soup.get_text(separator=" ", strip=True)[:3000]
+        response = tavily.extract(urls=[url], format="text", timeout=15)
+        for result in response["results"]:
+            if result.get("raw_content"):
+                return result["raw_content"][:3000]
+        return "No readable content was available at this URL."
     except Exception as e:
         return f"Could not scrape URL: {str(e)}"
+
+
+if __name__ == "__main__":
+    print(web_search.invoke("What is the recent news of war"))
 

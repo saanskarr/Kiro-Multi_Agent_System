@@ -1,6 +1,7 @@
 # Environment variables
 .env
 .env.*
+.streamlit/secrets.toml
 !.env.example
 
 # Virtual environments

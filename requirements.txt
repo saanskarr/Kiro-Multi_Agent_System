@@ -20,3 +20,6 @@ python-dotenv
 
 # Terminal formatting
 rich
+
+# Web interface
+streamlit>=1.42,<2
