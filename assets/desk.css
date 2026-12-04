@@ -15,10 +15,22 @@ html,body {overflow-x:clip}
 .mast p {font:normal 1rem/1.5 var(--sans);color:var(--mint);max-width:51%;margin:.9rem 0 0}
 .track {border:1px solid var(--line);border-radius:14px;padding:1.55rem;background:var(--panel);color:var(--ink)}
 .track h3 {font:normal 1.65rem var(--serif);letter-spacing:-.035em;margin:0 0 1.2rem;padding:0}
-.track ol {list-style:none;margin:0;padding:0}
-.track li {position:relative;display:flex;gap:.85rem;align-items:center;margin:0;padding:.65rem 0}
-.track li + li:before {content:"";position:absolute;left:.98rem;top:-.55rem;height:1.1rem;border-left:1px solid var(--line)}
-.marker {flex:0 0 2rem;height:2rem;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font:normal .85rem var(--sans);background:var(--paper)}
+.track ol {position:relative;isolation:isolate;list-style:none;margin:0;padding:0}
+.track li {position:relative;display:flex;gap:.85rem;align-items:flex-start;margin:0;padding:.65rem 0}
+/* Each segment starts at one marker's center and ends at the next, even if a label wraps. */
+.track li:not(:last-child)::before,.track li.done:not(:last-child)::after,
+.track ol::before,.track ol:has(> .active:first-child, > .done:first-child, > .failed:first-child)::after {
+    content:"";position:absolute;z-index:-1;left:calc(1rem - 1.5px);width:3px;
+    top:1.65rem;height:100%;background:var(--line);transform-origin:top;
+}
+.track ol::before,.track ol::after {top:0!important;height:1.65rem!important}
+.track li.done:not(:last-child)::after,.track ol:has(> .active:first-child, > .done:first-child, > .failed:first-child)::after {background:var(--green)}
+.track li.done:has(+ .active)::after,.track ol:has(> .active:first-child)::after {animation:agent-handoff .5s ease-out both}
+.marker {position:relative;flex:0 0 2rem;height:2rem;box-sizing:border-box;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font:normal .85rem var(--sans);background:var(--paper)}
+.active .marker::after {content:"";position:absolute;inset:-2px;border:2px solid var(--green);border-radius:50%;animation:agent-wait 1.8s ease-out infinite}
+@keyframes agent-handoff {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes agent-wait {from{transform:scale(.98);opacity:.65}to{transform:scale(1.38);opacity:0}}
+@media(prefers-reduced-motion:reduce){.track *, .track ::after,.track ol::after {animation:none!important}.track .active .marker {outline:2px solid var(--green);outline-offset:3px}.track .active .marker::after {display:none}}
 .track strong,.track small {display:block}.track small,.stage-state {color:var(--muted);font-size:.82rem}
 .stage-state {margin-left:auto}.active .marker,.done .marker {background:var(--green);color:var(--paper)}.active .stage-state {color:var(--green);font-weight:700}.failed .marker {color:var(--error)}
 .st-key-starters button {border-radius:20px}.st-key-starters button p {font-size:.85rem}

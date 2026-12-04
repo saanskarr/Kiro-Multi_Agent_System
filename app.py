@@ -23,10 +23,10 @@ STARTERS = {
     "Space exploration": "What are the latest findings about water on the Moon?",
 }
 STAGES = (
-    ("Search", "Find relevant sources"),
-    ("Read", "Extract evidence from the sources"),
-    ("Write", "Synthesize a sourced report"),
-    ("Review", "Evaluate the report and its gaps"),
+    ("Search agent", "Find relevant sources"),
+    ("Reader agent", "Extract evidence from the sources"),
+    ("Writer", "Synthesize a sourced report"),
+    ("Critic", "Evaluate the report and its gaps"),
 )
 VIEWS = ("Report", "Search findings", "Reading notes", "Critique")
 FIELDS = dict(zip(VIEWS, ("report", "search_results", "scraped_content", "feedback")))
@@ -54,12 +54,14 @@ def activity(slot, active=None, *, finished=False, failed=False):
             state = "failed" if failed else "active"
             marker = "!" if failed else marker
         label = {"active": "Running", "failed": "Stopped", "done": "Complete"}.get(state, "Waiting")
+        current = ' aria-current="step"' if state == "active" else ""
         rows.append(
-            f'<li class="{state}"><span class="marker">{marker}</span><div>'
+            f'<li class="{state}"{current}><span class="marker" aria-hidden="true">{marker}</span><div>'
             f'<strong>{name}</strong><small>{description}</small></div>'
             f'<span class="stage-state">{label}</span></li>'
         )
-    slot.html('<section class="track"><h3>Agent activity</h3><ol>' + "".join(rows) + '</ol></section>')
+    slot.html('<section class="track" aria-label="Agent activity"><h3>Agent activity</h3>'
+              '<ol aria-live="polite">' + "".join(rows) + '</ol></section>')
 
 
 def run(question, angle, slot):
@@ -100,7 +102,7 @@ def run(question, angle, slot):
         st.session_state.selected = len(st.session_state.runs) - 1
         st.session_state.open_notebook = True
         st.rerun()
-    activity(slot, max(0, stage), failed=True)
+    activity(slot, stage if stage >= 0 else None, failed=True)
     st.error(message)
 
 
