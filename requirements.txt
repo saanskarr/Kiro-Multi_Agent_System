@@ -1,0 +1,22 @@
+# Multi-agent orchestration & ReAct agent
+langgraph
+langchain
+langchain-core
+langchain-community
+
+# LLM provider (uncomment the one you use)
+langchain-openai
+# langchain-anthropic
+langchain-google-genai
+
+# Search & web scraping tools
+tavily-python
+langchain-tavily
+beautifulsoup4
+requests
+
+# Environment variables (.env)
+python-dotenv
+
+# Terminal formatting
+rich
