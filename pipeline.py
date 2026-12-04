@@ -81,7 +81,7 @@ if __name__ == "__main__":
         run_research_pipeline(topic)
     except ServerError as exc:
         raise SystemExit(
-            f"Both Gemini models returned server errors (first HTTP {exc.code}). Please try again shortly."
+            f"Both Gemini models returned server errors (HTTP {exc.code}). Please try again shortly."
         ) from None
     except GraphRecursionError:
         raise SystemExit("The agent reached its tool-call limit. Try a narrower research topic.") from None

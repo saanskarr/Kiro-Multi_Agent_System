@@ -2,9 +2,9 @@ import os
 
 from google.genai.errors import ServerError
 from langchain.agents import create_agent
-from langchain_openai import ChatOpenAI
+from langchain.agents.middleware import AgentMiddleware
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI  # pyrefly: ignore[missing-import]
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.output_parsers import StrOutputParser
 from tools import web_search, scrape_url
 
@@ -21,22 +21,38 @@ primary_model = os.getenv("GEMINI_MODEL", default_model).removeprefix("models/")
 if primary_model == backup_model:
     backup_model = default_model
 
-llm = gemini_model(primary_model).with_fallbacks(
-    [gemini_model(backup_model)], exceptions_to_handle=(ServerError,)
-)
+primary_llm = gemini_model(primary_model)
+backup_llm = gemini_model(backup_model)
+llm = primary_llm.with_fallbacks([backup_llm], exceptions_to_handle=(ServerError,))
 
-#1st agent
+
+class GeminiFallback(AgentMiddleware):
+    def wrap_model_call(self, request, handler):
+        try:
+            return handler(request)
+        except ServerError:
+            return handler(request.override(model=backup_llm))
+
+    async def awrap_model_call(self, request, handler):
+        try:
+            return await handler(request)
+        except ServerError:
+            return await handler(request.override(model=backup_llm))
+
+
 def build_search_agent():
     return create_agent(
-        model=llm,
+        model=primary_llm,
         tools=[web_search],
-
+        middleware=[GeminiFallback()],
     )
+
 
 def build_reader_agent():
     return create_agent(
-        model=llm,
-        tools=[scrape_url]
+        model=primary_llm,
+        tools=[scrape_url],
+        middleware=[GeminiFallback()],
     )
 
 # writer chain

@@ -10,7 +10,7 @@ Use Python 3.12. From the project directory, install the dependencies and start 
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
+.venv/bin/python -m streamlit run app.py
 ```
 
 Put `GEMINI_API_KEY` and `TAVILY_API_KEY` in your local `.env` file. The terminal version runs with `python pipeline.py`.

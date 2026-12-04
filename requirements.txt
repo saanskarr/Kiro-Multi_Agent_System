@@ -22,4 +22,4 @@ python-dotenv
 rich
 
 # Web interface
-streamlit>=1.55,<2
+streamlit>=1.68,<2
